@@ -21,10 +21,11 @@ async function post<T>(path: string, body: unknown): Promise<Result<T>> {
   }
 }
 
-export const fetchNext = (exclude: number[], limit: number) =>
+export const fetchNext = (exclude: number[], limit: number, pin: number | null) =>
   post<{ keys: PublicKey[]; totalPublished: number }>("/api/keys/next", {
     exclude: exclude.slice(-5000),
     limit,
+    pin,
   })
 
 export const postSubmit = (input: string, name: string, website: string) =>

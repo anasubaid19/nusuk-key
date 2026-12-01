@@ -62,14 +62,20 @@ export async function handleSubmit(request: Request, deps: Deps): Promise<Respon
 export async function handleNext(request: Request, deps: Deps): Promise<Response> {
   const guarded = await guard(request, deps, "next", NEXT_BODY)
   if (!guarded.ok) return guarded.res
-  const { exclude = [], limit = 6 } = guarded.body
+  const { exclude = [], limit = 6, pin = null } = guarded.body
   const isIdList =
     Array.isArray(exclude) &&
     exclude.length <= MAX_EXCLUDE &&
     exclude.every((id) => Number.isSafeInteger(id))
-  if (!isIdList || typeof limit !== "number") return fail(400, "Isian tidak terbaca.")
+  const isPin = pin === null || Number.isSafeInteger(pin)
+  if (!isIdList || !isPin || typeof limit !== "number") {
+    return fail(400, "Isian tidak terbaca.")
+  }
   const { priorityUses: quota, warmSize } = deps.config
-  return json(nextKeys(deps.db, exclude as number[], limit, { quota, warmSize }))
+  const rotation = { quota, warmSize }
+  return json(
+    nextKeys(deps.db, exclude as number[], limit, rotation, pin as number | null),
+  )
 }
 
 export async function handleUse(

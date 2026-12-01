@@ -132,3 +132,23 @@ test("one group fills in when the other is empty, without duplicates", () => {
   const site = Array.from({ length: 8 }, (_, i) => add(`NG-situs00${i}`))
   expect(order().sort()).toEqual([...site].sort())
 })
+
+test("a pinned key stays first while it is still available", () => {
+  const ids = Array.from({ length: 8 }, (_, i) => add(`NG-pinned0${i}`))
+  const pin = ids[5] as number
+  for (let i = 0; i < 20; i++) {
+    const result = nextKeys(db, [], 4, ROTATION, pin).keys.map((k) => k.id)
+    expect(result[0]).toBe(pin)
+    expect(new Set(result).size).toBe(4)
+  }
+  expect(nextKeys(db, [], 1, ROTATION, pin).keys.map((k) => k.id)).toEqual([pin])
+})
+
+test("a pin is ignored when the key is used, hidden or unknown", () => {
+  const a = add("NG-aaaaaaaa")
+  const b = add("NG-bbbbbbbb")
+  expect(nextKeys(db, [a], 5, ROTATION, a).keys.map((k) => k.id)).toEqual([b])
+  db.run("UPDATE keys SET status = 'hidden' WHERE id = ?", [a])
+  expect(nextKeys(db, [], 5, ROTATION, a).keys.map((k) => k.id)).toEqual([b])
+  expect(nextKeys(db, [], 5, ROTATION, 999).keys.map((k) => k.id)).toEqual([b])
+})

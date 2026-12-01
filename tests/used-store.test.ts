@@ -59,3 +59,32 @@ test("a second instance's own key is not erased by a later save", () => {
   expect(page.mine()).toEqual([42])
   expect(createUsedStore(storage).mine()).toEqual([42])
 })
+
+test("remembers skipped keys and the pinned key across reloads", () => {
+  const storage = memory()
+  const store = createUsedStore(storage)
+  store.markSkipped(5)
+  store.markSkipped(5)
+  store.pin(9)
+  const again = createUsedStore(storage)
+  expect(again.skipped()).toEqual([5])
+  expect(again.pinned()).toBe(9)
+  expect(again.used()).toEqual([])
+})
+
+test("skipped and pinned work without storage and ignore corrupt values", () => {
+  const store = createUsedStore(null)
+  store.markSkipped(1)
+  store.pin(2)
+  expect(store.skipped()).toEqual([1])
+  expect(store.pinned()).toBe(2)
+  expect(createUsedStore(memory({ "nk-pin": "{rusak" })).pinned()).toBeNull()
+  expect(createUsedStore(memory({ "nk-pin": '"7"' })).pinned()).toBeNull()
+})
+
+test("keeps only the newest thousand skipped keys", () => {
+  const store = createUsedStore(memory())
+  for (let id = 1; id <= 1001; id++) store.markSkipped(id)
+  expect(store.skipped()).toHaveLength(1000)
+  expect(store.skipped()[0]).toBe(2)
+})

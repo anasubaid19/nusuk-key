@@ -44,8 +44,8 @@ const EMPTY_COPY = {
     "Key peserta lain akan muncul di sini setelah mereka berbagi.",
   ],
   used: [
-    "Semua sudah dipakai",
-    "Semua key di sini sudah kamu pakai. Key baru akan muncul setelah peserta lain berbagi.",
+    "Tidak ada key lain",
+    "Semua key di sini sudah kamu pakai atau lewati. Key baru akan muncul setelah peserta lain berbagi.",
   ],
 } as const
 

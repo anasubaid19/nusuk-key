@@ -91,7 +91,9 @@ Informasi tentang periode, hadiah, dan key harian **belum terkonfirmasi sumber r
   tersedia "Ambil key berikutnya". Bila habis, tidak ada opsi menampilkan ulang, hanya "Cek key baru".
 - Batasan ini per browser: perangkat lain, mode penyamaran, atau data browser yang dihapus mulai dari nol.
 - "Buka" dan "Salin" menambah hitungan pemakaian, maksimal sekali per pengunjung per key per hari.
-- "Coba key lain" tidak menambah hitungan dan tidak menawarkan key yang sama lagi di sesi itu.
+- "Coba key lain" dan "Laporkan key" tidak menambah hitungan; key itu diingat di browser dan tidak
+  ditawarkan lagi, termasuk setelah halaman dimuat ulang (diubah pemilik; semula hanya per sesi).
+- Key di kartu utama tetap sama setelah dimuat ulang sampai disalin, dibuka, atau dilewati.
 
 ### Buka dan salin
 - "Buka di Nusuk": `https://services.nusuk.sa/app?p=27&id=<key>`. Pola ini diamati di situs referensi

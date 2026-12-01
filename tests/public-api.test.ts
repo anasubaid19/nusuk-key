@@ -124,3 +124,12 @@ test("use and report", async () => {
     expect((await handleReport(post({}), deps, id)).status).toBe(404)
   }
 })
+
+test("next honours a pinned key and rejects a malformed one", async () => {
+  for (const code of ["NG-aaaaaaaa", "NG-bbbbbbbb", "NG-cccccccc"]) await submit(code)
+  for (let i = 0; i < 5; i++) {
+    const res = await handleNext(post({ pin: 2 }), deps)
+    expect(((await res.json()) as { keys: { id: number }[] }).keys[0]?.id).toBe(2)
+  }
+  expect((await handleNext(post({ pin: "2" }), deps)).status).toBe(400)
+})

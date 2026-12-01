@@ -27,7 +27,7 @@ function Privacy() {
                 mentah tidak kami simpan.
               </li>
               <li>
-                Daftar key yang sudah kamu pakai atau kirim, disimpan di browser
+                Daftar key yang sudah kamu pakai, lewati, atau kirim, disimpan di browser
                 perangkatmu.
               </li>
             </ul>

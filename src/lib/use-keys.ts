@@ -12,7 +12,6 @@ export type Phase = "loading" | "ready" | "error"
 
 export function useKeys() {
   const store = useRef<UsedStore | null>(null)
-  const skipped = useRef(new Set<number>())
   const [queue, setQueue] = useState<PublicKey[]>([])
   const [phase, setPhase] = useState<Phase>("loading")
   const [total, setTotal] = useState(0)
@@ -30,12 +29,14 @@ export function useKeys() {
     async (kept: PublicKey[]) => {
       if (kept.length === 0) setPhase("loading")
       const exclude = [
+        ...getStore().skipped(),
         ...getStore().used(),
         ...getStore().mine(),
-        ...skipped.current,
         ...kept.map((key) => key.id),
       ]
-      const result = await fetchNext(exclude, BATCH)
+      // Hanya saat antrean kosong: minta key utama yang terakhir dilihat.
+      const pin = kept.length === 0 ? getStore().pinned() : null
+      const result = await fetchNext(exclude, BATCH, pin)
       if (!result.ok) {
         setNotice(result.error)
         if (kept.length === 0) setPhase("error")
@@ -45,7 +46,7 @@ export function useKeys() {
       // Digabung ke antrean terbaru: pengguna bisa sudah melewati key selagi menunggu.
       setQueue((now) =>
         mergeQueue(now, result.data.keys, {
-          gone: new Set([...skipped.current, ...getStore().mine()]),
+          gone: new Set([...getStore().skipped(), ...getStore().mine()]),
           used: new Set(getStore().used()),
         }),
       )
@@ -57,6 +58,11 @@ export function useKeys() {
   useEffect(() => {
     load([])
   }, [load])
+
+  const currentId = queue[0]?.id
+  useEffect(() => {
+    if (currentId !== undefined) getStore().pin(currentId)
+  }, [currentId, getStore])
 
   function markUsed(id: number) {
     getStore().markUsed(id)
@@ -72,7 +78,7 @@ export function useKeys() {
   }
 
   function drop(id: number, message: string) {
-    skipped.current.add(id)
+    getStore().markSkipped(id)
     const rest = queue.filter((key) => key.id !== id)
     setQueue((now) => now.filter((key) => key.id !== id))
     setManualCode("")
@@ -99,7 +105,8 @@ export function useKeys() {
   }
 
   const current = queue[0]
-  const hasHistory = (store.current?.used().length ?? 0) > 0 || skipped.current.size > 0
+  const hasHistory =
+    (store.current?.used().length ?? 0) > 0 || (store.current?.skipped().length ?? 0) > 0
   return {
     phase,
     emptyReason: emptyReason(total, hasHistory),

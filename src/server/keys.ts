@@ -60,9 +60,20 @@ export function nextKeys(
   exclude: number[],
   limit: number,
   { quota, warmSize }: Rotation = DEFAULT_ROTATION,
+  pin: number | null = null,
 ): { keys: PublicKey[]; totalPublished: number } {
   const size = Math.min(Math.max(Math.trunc(limit) || 1, 1), MAX_BATCH)
-  const excluded = JSON.stringify(exclude)
+  // Key yang sedang ditampilkan di perangkat ini tetap di depan selama masih tersedia.
+  const pinned =
+    pin === null || exclude.includes(pin)
+      ? null
+      : db
+          .query<PublicKey, [number]>(
+            `SELECT id, code, display_name AS name FROM keys
+             WHERE id = ? AND status = 'published'`,
+          )
+          .get(pin)
+  const excluded = JSON.stringify(pinned ? [...exclude, pinned.id] : exclude)
   const pick = (sql: string) =>
     db
       .query<PublicKey, Record<string, string | number>>(sql)
@@ -71,8 +82,9 @@ export function nextKeys(
   const total = db
     .query<{ n: number }, []>("SELECT count(*) AS n FROM keys WHERE status = 'published'")
     .get()
+  const arranged = arrange(priority, pick(GROUPS.old), size)
   return {
-    keys: arrange(priority, pick(GROUPS.old), size),
+    keys: pinned ? [pinned, ...arranged].slice(0, size) : arranged,
     totalPublished: total?.n ?? 0,
   }
 }
