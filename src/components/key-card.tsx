@@ -114,7 +114,7 @@ export function KeyCard({ keys, openEnabled }: { keys: Keys; openEnabled: boolea
         )}
         <Button
           variant={openEnabled ? "outline" : "default"}
-          className={`${BIG} ${openEnabled ? "border-2 border-deep text-deep" : ""}`}
+          className={`${BIG} ${openEnabled ? "border-2 border-deep bg-card text-deep" : ""}`}
           onClick={() => keys.copy(current)}
         >
           <HugeiconsIcon icon={Copy01Icon} className="size-5" aria-hidden="true" />

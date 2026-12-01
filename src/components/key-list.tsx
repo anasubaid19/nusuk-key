@@ -23,7 +23,7 @@ export function KeyList({ keys }: { keys: ReturnType<typeof useKeys> }) {
                 </div>
                 <Button
                   variant="outline"
-                  className="h-11 shrink-0 border-2 border-deep px-5 font-bold text-deep"
+                  className="h-11 shrink-0 border-2 border-deep bg-card px-5 font-bold text-deep"
                   onClick={() => keys.copy(key)}
                 >
                   {used ? "Salin lagi" : "Salin"}

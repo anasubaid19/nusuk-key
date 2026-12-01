@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as PrivasiRouteImport } from './routes/privasi'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiKeysRouteImport } from './routes/api/keys'
 import { Route as ApiAdminKeysRouteImport } from './routes/api/admin/keys'
@@ -29,6 +30,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivasiRoute = PrivasiRouteImport.update({
+  id: '/privasi',
+  path: '/privasi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -80,6 +86,7 @@ const ApiKeysIdUseRoute = ApiKeysIdUseRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/privasi': typeof PrivasiRoute
   '/api/health': typeof ApiHealthRoute
   '/api/keys': typeof ApiKeysRouteWithChildren
   '/api/admin/keys': typeof ApiAdminKeysRouteWithChildren
@@ -93,6 +100,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/privasi': typeof PrivasiRoute
   '/api/health': typeof ApiHealthRoute
   '/api/keys': typeof ApiKeysRouteWithChildren
   '/api/admin/keys': typeof ApiAdminKeysRouteWithChildren
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/privasi': typeof PrivasiRoute
   '/api/health': typeof ApiHealthRoute
   '/api/keys': typeof ApiKeysRouteWithChildren
   '/api/admin/keys': typeof ApiAdminKeysRouteWithChildren
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/privasi'
     | '/api/health'
     | '/api/keys'
     | '/api/admin/keys'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/privasi'
     | '/api/health'
     | '/api/keys'
     | '/api/admin/keys'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/privasi'
     | '/api/health'
     | '/api/keys'
     | '/api/admin/keys'
@@ -162,6 +174,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  PrivasiRoute: typeof PrivasiRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiKeysRoute: typeof ApiKeysRouteWithChildren
   ApiAdminKeysRoute: typeof ApiAdminKeysRouteWithChildren
@@ -183,6 +196,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privasi': {
+      id: '/privasi'
+      path: '/privasi'
+      fullPath: '/privasi'
+      preLoaderRoute: typeof PrivasiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/health': {
@@ -281,6 +301,7 @@ const ApiAdminKeysRouteWithChildren = ApiAdminKeysRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  PrivasiRoute: PrivasiRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiKeysRoute: ApiKeysRouteWithChildren,
   ApiAdminKeysRoute: ApiAdminKeysRouteWithChildren,

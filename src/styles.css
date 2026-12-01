@@ -4,8 +4,12 @@
 @import "@fontsource/amiri/700.css";
 @import "@fontsource-variable/plus-jakarta-sans";
 
+/* Situs hanya bertema terang: gaya dark: bawaan shadcn tidak boleh ikut preferensi perangkat. */
+@custom-variant dark (&:is(.dark *));
+
 /* Biru ubin: dari keramik masjid. Brass hanya hiasan, bukan warna teks. */
 :root {
+  color-scheme: light;
   --deep: #173a6a;
   --tile: #137c8b;
   --stone: #f4f7f6;

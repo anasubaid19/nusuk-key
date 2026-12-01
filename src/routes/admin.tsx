@@ -74,7 +74,7 @@ function AdminPage() {
         <h1 className="text-2xl">Moderasi key</h1>
         <Button
           variant="outline"
-          className="h-11"
+          className="h-11 bg-card"
           onClick={async () => {
             await send("/api/admin/logout", {})
             setListing(null)
@@ -87,7 +87,7 @@ function AdminPage() {
       <Label htmlFor="q">Cari key</Label>
       <Input
         id="q"
-        className="h-11"
+        className="h-11 bg-card"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value)
@@ -125,19 +125,23 @@ function AdminPage() {
                 {key.reportCount} laporan
               </p>
             </div>
-            <Button variant="outline" className="h-11" onClick={() => act(key, "hide")}>
+            <Button
+              variant="outline"
+              className="h-11 bg-card"
+              onClick={() => act(key, "hide")}
+            >
               Sembunyikan
             </Button>
             <Button
               variant="outline"
-              className="h-11"
+              className="h-11 bg-card"
               onClick={() => act(key, "restore")}
             >
               Pulihkan
             </Button>
             <Button
               variant="destructive"
-              className="h-11"
+              className="h-11 bg-card"
               onClick={() => act(key, "remove")}
             >
               Hapus
@@ -148,7 +152,7 @@ function AdminPage() {
       <nav className="flex items-center gap-3" aria-label="Halaman">
         <Button
           variant="outline"
-          className="h-11"
+          className="h-11 bg-card"
           disabled={page <= 1}
           onClick={() => setPage(page - 1)}
         >
@@ -159,7 +163,7 @@ function AdminPage() {
         </span>
         <Button
           variant="outline"
-          className="h-11"
+          className="h-11 bg-card"
           disabled={page >= pages}
           onClick={() => setPage(page + 1)}
         >
@@ -190,7 +194,7 @@ function Login({ onDone }: { onDone: () => void }) {
           id="password"
           type="password"
           autoComplete="current-password"
-          className="h-11"
+          className="h-11 bg-card"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />

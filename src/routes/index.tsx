@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { HowTo } from "../components/how-to"
 import { KeyCard } from "../components/key-card"
 import { KeyList } from "../components/key-list"
+import { SafetyNotes } from "../components/safety-notes"
+import { ShareDock } from "../components/share-dock"
+import { ShareForm } from "../components/share-form"
 import { SiteHeader } from "../components/site-header"
 import { useKeys } from "../lib/use-keys"
 import { getPublicConfig } from "../server/public-config"
@@ -26,7 +30,18 @@ function Home() {
           </section>
           <KeyList keys={keys} />
         </div>
+        <div className="grid min-w-0 gap-5">
+          <HowTo />
+          <ShareForm days={config.daysLeft} siteOrigin={config.siteOrigin} />
+          <SafetyNotes />
+        </div>
       </main>
+      <footer className="px-4 pb-28 text-center min-[760px]:pb-8">
+        <a href="/privasi" className="inline-flex min-h-11 items-center underline">
+          Privasi
+        </a>
+      </footer>
+      <ShareDock />
     </>
   )
 }
