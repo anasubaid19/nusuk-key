@@ -1,155 +1,219 @@
-import { Copy01Icon, LinkSquare02Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
+import {
+  AlertCircleIcon,
+  Copy01Icon,
+  Flag01Icon,
+  Key01Icon,
+  LinkSquare02Icon,
+  RefreshIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons"
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
+import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
 import { nusukLink } from "../lib/key"
 import type { useKeys } from "../lib/use-keys"
 
 type Keys = ReturnType<typeof useKeys>
 
-const BIG = "h-14 w-full rounded-xl text-[1.05rem] font-extrabold"
+const EMPTY_COPY = {
+  none: [
+    "Belum ada key",
+    "Belum ada key yang dapat ditampilkan. Kamu bisa menjadi orang pertama yang membagikannya.",
+  ],
+  own: [
+    "Baru ada key milikmu",
+    "Key peserta lain akan muncul di sini setelah mereka berbagi.",
+  ],
+  used: [
+    "Semua sudah dipakai",
+    "Semua key di sini sudah kamu pakai. Key baru akan muncul setelah peserta lain berbagi.",
+  ],
+} as const
 
-function Khatam() {
+function State(props: {
+  icon: IconSvgElement
+  title: string
+  description: string
+  children: React.ReactNode
+}) {
   return (
-    <svg
-      viewBox="0 0 48 48"
-      className="mx-auto mb-1 size-10 text-brass"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      aria-hidden="true"
-    >
-      <path d="M11 11h26v26H11zM24 5.6 42.4 24 24 42.4 5.6 24z" />
-    </svg>
+    <Card>
+      <Empty className="min-h-72">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <HugeiconsIcon icon={props.icon} aria-hidden="true" />
+          </EmptyMedia>
+          <EmptyTitle>{props.title}</EmptyTitle>
+          <EmptyDescription>{props.description}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>{props.children}</EmptyContent>
+      </Empty>
+    </Card>
   )
 }
 
-function Frame({ children }: { children: React.ReactNode }) {
+function Loading() {
   return (
-    <div className="mihrab bg-card p-2 shadow-[0_18px_40px_rgba(20,35,59,0.18)]">
-      <div className="mihrab-inner min-h-80 px-5 pt-6 pb-4 text-center">
-        <Khatam />
-        {children}
-      </div>
-    </div>
+    <Card aria-busy="true">
+      <CardHeader>
+        <CardTitle>Mengambil key…</CardTitle>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        <Skeleton className="h-20" />
+        <Skeleton className="h-12" />
+        <Skeleton className="h-12" />
+      </CardContent>
+    </Card>
   )
 }
 
-export function KeyCard({ keys, openEnabled }: { keys: Keys; openEnabled: boolean }) {
+type Props = { keys: Keys; openEnabled: boolean; onShare: () => void }
+
+export function KeyCard({ keys, openEnabled, onShare }: Props) {
   const { phase, current, emptyReason, manualCode } = keys
 
-  if (phase === "loading") {
-    return (
-      <Frame>
-        <p>Mengambil key…</p>
-        <div className="mx-auto mt-4 h-10 w-3/4 animate-pulse rounded-lg bg-muted" />
-        <div className="mt-6 h-14 animate-pulse rounded-xl bg-muted" />
-      </Frame>
-    )
-  }
+  if (phase === "loading") return <Loading />
   if (phase === "error") {
     return (
-      <Frame>
-        <p className="mb-4">Daftar key gagal dimuat.</p>
-        <Button className={BIG} onClick={keys.retry}>
+      <State
+        icon={AlertCircleIcon}
+        title="Gagal memuat"
+        description="Daftar key gagal dimuat. Periksa koneksimu."
+      >
+        <Button size="lg" onClick={keys.retry}>
           Coba lagi
         </Button>
-      </Frame>
+      </State>
     )
   }
   if (!current) {
+    const [title, description] = EMPTY_COPY[emptyReason]
     return (
-      <Frame>
+      <State icon={Key01Icon} title={title} description={description}>
         {emptyReason === "used" ? (
-          <>
-            <p className="mb-4">Semua key di sini sudah kamu pakai.</p>
-            <Button className={BIG} onClick={keys.showAgain}>
-              Tampilkan lagi
-            </Button>
-          </>
+          <Button size="lg" onClick={keys.retry}>
+            Cek key baru
+          </Button>
         ) : (
-          <>
-            <p className="mb-4">
-              {emptyReason === "none"
-                ? "Belum ada key yang dapat ditampilkan. Kamu bisa menjadi orang pertama yang membagikannya."
-                : "Baru ada key milikmu di sini. Key peserta lain akan muncul setelah mereka berbagi."}
-            </p>
-            <Button asChild className={BIG}>
-              <a href="#bagikan">Bagikan key kamu</a>
-            </Button>
-          </>
+          <Button size="lg" onClick={onShare}>
+            Bagikan key kamu
+          </Button>
         )}
-      </Frame>
+      </State>
     )
   }
 
   const used = keys.usedIds.includes(current.id)
   return (
-    <Frame>
-      <h2 className="font-sans text-sm font-semibold text-muted-foreground">
-        Key untukmu
-      </h2>
-      <p className="my-1 font-mono text-[clamp(1.6rem,8vw,2.6rem)] font-extrabold break-all">
-        {current.code}
-      </p>
-      <p className="mb-4 text-sm text-muted-foreground">
-        Dibagikan oleh {current.name ?? "Hamba Allah"}
-        {used ? ". Sudah kamu pakai." : ""}
-      </p>
-      <div className="grid gap-2.5">
-        {openEnabled && (
-          <Button asChild className={BIG}>
-            <a
-              href={nusukLink(current.code)}
-              target="_blank"
-              rel="noopener"
-              onClick={() => keys.open(current)}
-            >
-              <HugeiconsIcon
-                icon={LinkSquare02Icon}
-                className="size-5"
-                aria-hidden="true"
-              />
-              Buka di Nusuk
-            </a>
-          </Button>
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2 className="text-lg leading-[1.3] font-bold">Key untukmu</h2>
+        </CardTitle>
+        <CardDescription>
+          Dibagikan oleh <bdi>{current.name ?? "Hamba Allah"}</bdi>.{" "}
+          {openEnabled
+            ? "Tekan Buka di Nusuk, atau salin lalu tempel."
+            : "Salin lalu tempel."}
+        </CardDescription>
+        {used && (
+          <CardAction>
+            <Badge variant="secondary">Sudah kamu pakai</Badge>
+          </CardAction>
         )}
-        <Button
-          variant={openEnabled ? "outline" : "default"}
-          className={`${BIG} ${openEnabled ? "border-2 border-deep bg-card text-deep" : ""}`}
-          onClick={() => keys.copy(current)}
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        <p
+          translate="no"
+          className="rounded-lg border bg-muted px-3 py-5 key-code text-center text-[clamp(1.5rem,7vw,2.25rem)] leading-[1.2] font-bold break-all"
         >
-          <HugeiconsIcon icon={Copy01Icon} className="size-5" aria-hidden="true" />
-          Salin key
-        </Button>
-      </div>
-      {manualCode === current.code && <ManualCopy code={manualCode} />}
-      <div className="mt-1 flex flex-wrap justify-center gap-x-2">
+          {current.code}
+        </p>
+        {used ? (
+          <>
+            <Button size="lg" variant="outline" disabled>
+              <HugeiconsIcon icon={Tick02Icon} aria-hidden="true" />
+              Sudah disalin
+            </Button>
+            <Button size="lg" onClick={() => keys.next(current)}>
+              Ambil key berikutnya
+            </Button>
+          </>
+        ) : (
+          <>
+            {openEnabled && (
+              <Button asChild size="lg">
+                <a
+                  href={nusukLink(current.code)}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={() => keys.open(current)}
+                >
+                  <HugeiconsIcon icon={LinkSquare02Icon} aria-hidden="true" />
+                  Buka di Nusuk
+                </a>
+              </Button>
+            )}
+            <Button
+              size="lg"
+              variant={openEnabled ? "outline" : "default"}
+              onClick={() => keys.copy(current)}
+            >
+              <HugeiconsIcon icon={Copy01Icon} aria-hidden="true" />
+              Salin key
+            </Button>
+          </>
+        )}
+        {manualCode === current.code && <ManualCopy code={manualCode} />}
+      </CardContent>
+      <CardFooter className="flex-wrap justify-between gap-2">
         <Button
-          variant="link"
-          className="h-11 text-tile underline"
+          variant="ghost"
+          className="h-auto min-h-11 shrink whitespace-normal"
           onClick={() => keys.skip(current)}
         >
+          <HugeiconsIcon icon={RefreshIcon} aria-hidden="true" />
           Tidak diterima? Coba key lain
         </Button>
         <Button
-          variant="link"
-          className="h-11 text-muted-foreground underline"
+          variant="ghost"
+          className="text-muted-foreground"
           onClick={() => keys.report(current)}
         >
+          <HugeiconsIcon icon={Flag01Icon} aria-hidden="true" />
           Laporkan key
         </Button>
-      </div>
-    </Frame>
+      </CardFooter>
+    </Card>
   )
 }
 
 export function ManualCopy({ code }: { code: string }) {
   return (
-    <input
+    <Input
       readOnly
       value={code}
       aria-label="Salin kode ini secara manual"
-      className="mt-3 h-12 w-full rounded-lg border border-input text-center font-mono text-base"
+      className="key-code text-center"
       ref={(node) => node?.select()}
     />
   )

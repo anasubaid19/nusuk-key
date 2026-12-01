@@ -1,35 +1,59 @@
+import { SecurityWarningIcon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+
+const QUESTIONS = [
+  [
+    "Apa itu Nusuk Challenge?",
+    "Kuis pengetahuan Islam di aplikasi Nusuk, seputar Al-Qur’an, sirah Nabi, Makkah, dan Madinah. Hadiah yang diumumkan adalah umrah untuk pemenang dan satu pendamping.",
+  ],
+  [
+    "Apa itu key?",
+    "Peserta disebut mendapat satu key setiap hari, dan bisa mendapat tambahan lewat berbagi key.",
+  ],
+  [
+    "Apakah jawaban benar pasti menang?",
+    "Tidak. Pemenang diundi. Cek ketentuan di aplikasi Nusuk.",
+  ],
+] as const
+
 export function SafetyNotes() {
   return (
-    <section
-      aria-labelledby="info-judul"
-      className="grid gap-4 rounded-xl border bg-card p-5"
-    >
-      <h2 id="info-judul" className="text-2xl">
-        Sebelum ikut
-      </h2>
-      <div>
-        <h3 className="font-extrabold">Apa itu Nusuk Challenge?</h3>
-        <p>
-          Kuis pengetahuan Islam di aplikasi Nusuk, seputar Al-Qur'an, sirah Nabi, Makkah,
-          dan Madinah. Hadiah yang diumumkan adalah umrah untuk pemenang dan satu
-          pendamping.
-        </p>
-      </div>
-      <div>
-        <h3 className="font-extrabold">Apa itu key?</h3>
-        <p>
-          Peserta disebut mendapat satu key setiap hari, dan bisa mendapat tambahan lewat
-          berbagi key.
-        </p>
-      </div>
-      <p>
-        Jawaban benar tidak berarti pasti menang; pemenang diundi. Cek ketentuan di
-        aplikasi Nusuk.
-      </p>
-      <p className="rounded-lg border-2 border-destructive p-3">
-        <strong>Waspada penipuan.</strong> Ikut tantangan ini tidak dipungut biaya. Jangan
-        berikan kode OTP atau kata sandi kepada siapa pun.
-      </p>
-    </section>
+    <>
+      <Alert variant="destructive">
+        <HugeiconsIcon icon={SecurityWarningIcon} aria-hidden="true" />
+        <AlertTitle>Waspada penipuan</AlertTitle>
+        <AlertDescription>
+          Ikut tantangan ini tidak dipungut biaya. Jangan berikan kode OTP atau kata sandi
+          kepada siapa pun.
+        </AlertDescription>
+      </Alert>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2 className="text-lg leading-[1.3] font-bold">Pertanyaan umum</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Accordion type="single" collapsible>
+            {QUESTIONS.map(([question, answer]) => (
+              <AccordionItem key={question} value={question}>
+                <AccordionTrigger className="min-h-11 text-base">
+                  {question}
+                </AccordionTrigger>
+                <AccordionContent>{answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </CardContent>
+      </Card>
+    </>
   )
 }

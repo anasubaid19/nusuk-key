@@ -91,15 +91,6 @@ export function useKeys() {
     if (queue.length <= visible + PAGE) load(queue)
   }
 
-  function showAgain() {
-    getStore().resetUsed()
-    skipped.current.clear()
-    setUsedIds([])
-    setNotice("")
-    setQueue([])
-    load([])
-  }
-
   function addOwn(id: number) {
     getStore().markMine(id)
     const rest = queue.filter((key) => key.id !== id)
@@ -120,7 +111,9 @@ export function useKeys() {
     notice,
     manualCode,
     retry: () => load([]),
-    open: (key: PublicKey) => markUsed(key.id),
+    // Ditunda sebentar: tombol diganti setelah dipakai, tautannya harus sempat terbuka.
+    open: (key: PublicKey) => setTimeout(() => markUsed(key.id), 100),
+    next: (key: PublicKey) => drop(key.id, ""),
     copy,
     skip: (key: PublicKey) =>
       drop(
@@ -129,6 +122,5 @@ export function useKeys() {
       ),
     report,
     showMore,
-    showAgain,
   }
 }

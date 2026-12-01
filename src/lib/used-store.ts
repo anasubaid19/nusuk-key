@@ -52,11 +52,6 @@ export function createUsedStore(storage: Storage | null) {
       mine = add(mine, id)
       save()
     },
-    resetUsed() {
-      refresh()
-      used = []
-      save()
-    },
   }
 }
 

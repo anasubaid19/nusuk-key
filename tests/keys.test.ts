@@ -31,22 +31,18 @@ test("submitting twice yields duplicate, also for removed keys", () => {
   expect(count()).toBe(1)
 })
 
-test("nextKeys returns least used first with only public fields", () => {
+test("nextKeys returns only public fields", () => {
   const a = add("NG-aaaaaaaa", "Ali")
-  const b = add("NG-bbbbbbbb")
-  db.run("UPDATE keys SET use_count = 5 WHERE id = ?", [a])
-  expect(nextKeys(db, [], 10).keys).toEqual([
-    { id: b, code: "NG-bbbbbbbb", name: null },
-    { id: a, code: "NG-aaaaaaaa", name: "Ali" },
-  ])
+  expect(nextKeys(db, [], 10).keys).toEqual([{ id: a, code: "NG-aaaaaaaa", name: "Ali" }])
 })
 
-test("ties are shuffled", () => {
-  for (const c of ["1", "2", "3", "4", "5"]) add(`NG-aaaaaaa${c}`)
+test("order is random, so neither old nor heavily used keys get buried", () => {
+  const ids = ["1", "2", "3", "4", "5"].map((c) => add(`NG-aaaaaaa${c}`))
+  db.run("UPDATE keys SET use_count = 100 WHERE id = ?", [ids[0] as number])
   const firsts = new Set(
-    Array.from({ length: 50 }, () => nextKeys(db, [], 5).keys[0]?.id),
+    Array.from({ length: 200 }, () => nextKeys(db, [], 5).keys[0]?.id),
   )
-  expect(firsts.size).toBeGreaterThan(1)
+  expect([...firsts].sort()).toEqual([...ids].sort())
 })
 
 test("exclusion, empty states and limit clamp", () => {

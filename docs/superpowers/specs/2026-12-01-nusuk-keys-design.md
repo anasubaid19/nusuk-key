@@ -40,19 +40,17 @@ promosi berbayar; menyalin key, teks, atau desain situs referensi.
 - Info rujukan: daftar di bagian "Isi halaman".
 
 ## Tampilan
-Acuan: `docs/superpowers/mockups/islami-v1.html` (mockup, bukan kode produksi).
-- Warna biru ubin **(usulan, pemilik belum memilih)**: deep `#173a6a`, tile `#137c8b`, stone `#f4f7f6`,
-  ink `#14233b`, muted `#4a5a73`, brass `#e9b44c` (hiasan saja, bukan warna teks).
-- Judul Amiri, teks Plus Jakarta Sans, keduanya di-host sendiri.
-- Kartu key berbentuk lengkung mihrab; pola bintang delapan di header. Tanpa ayat atau kaligrafi.
-- Desktop dua kolom (ambil key | cara pakai dan kirim key). Di bawah 760px satu kolom, dengan tombol
-  "Bagikan key kamu" menempel di bawah layar.
-- Teks isi minimal 16px, tombol minimal 44px, fokus keyboard terlihat, hormati reduced-motion,
-  kontras WCAG AA, tanpa gulir horizontal di 320px.
+Perubahan terakhir dari pemilik (menggantikan versi profesional navy dan mockup Islami):
+- Warna dari gambar yang diberikan pemilik: tinta `#0c1014`, emas `#e2a82b`, krem `#fcf6e6`. Emas hanya
+  sebagai latar tombol dengan teks tinta. Logo Nusuk **tidak** dipakai agar tidak dikira situs resmi.
+- Huruf Geist dan Geist Mono, di-host sendiri. Komponen shadcn/ui, ikon Hugeicons.
+- Dua tab besar: "Ambil key" dan "Bagikan key" (`/?tab=bagikan`).
+- Tab Bagikan memuat tiga langkah, tombol "Tempel", dan konfirmasi "Key terbaca".
+- Desktop: tab di kiri, informasi di kanan. Ponsel: satu kolom. Tombol menempel di bawah layar dihapus.
+- Teks isi minimal 16px (catatan kecil 14px), tombol minimal 44px, fokus terlihat, kontras WCAG AA.
 
 ## Isi halaman
 Semua ditulis ulang dengan kalimat sendiri.
-- Judul "Saling berbagi key, saling membantu".
 - Kartu key: kode, nama pembagi (kosong = "Hamba Allah"), **Buka di Nusuk**, **Salin key**,
   "Tidak diterima? Coba key lain", "Laporkan key".
 - "Key lainnya": 5 key, tombol "Lihat lagi" **(usulan jumlah)**.
@@ -82,9 +80,11 @@ Informasi tentang periode, hadiah, dan key harian **belum terkonfirmasi sumber r
 - Setelah berhasil: tombol bagikan ke WhatsApp berisi ajakan dan alamat situs.
 
 ### Giliran
-- Tampilkan key `published` dengan jumlah pemakaian paling sedikit; seri diacak.
+- Tampilkan key `published` secara acak murni (diubah pemilik; semula paling jarang dipakai dulu).
 - Key yang sudah dipakai browser ini (disimpan di localStorage) tidak ditawarkan lagi; key kiriman
-  sendiri juga tidak. Bila habis, tampilkan pesan dan opsi menampilkan ulang.
+  sendiri juga tidak. Setelah disalin atau dibuka, tombol key itu langsung terkunci ("Sudah disalin") dan
+  tersedia "Ambil key berikutnya". Bila habis, tidak ada opsi menampilkan ulang, hanya "Cek key baru".
+- Batasan ini per browser: perangkat lain, mode penyamaran, atau data browser yang dihapus mulai dari nol.
 - "Buka" dan "Salin" menambah hitungan pemakaian, maksimal sekali per pengunjung per key per hari.
 - "Coba key lain" tidak menambah hitungan dan tidak menawarkan key yang sama lagi di sesi itu.
 

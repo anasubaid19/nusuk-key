@@ -1,48 +1,53 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource/amiri/700.css";
-@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 /* Situs hanya bertema terang: gaya dark: bawaan shadcn tidak boleh ikut preferensi perangkat. */
 @custom-variant dark (&:is(.dark *));
 
-/* Biru ubin: dari keramik masjid. Brass hanya hiasan, bukan warna teks. */
+/* Emas, krem, dan tinta. Emas hanya sebagai latar (teks tinta di atasnya), bukan warna teks. */
 :root {
   color-scheme: light;
-  --deep: #173a6a;
-  --tile: #137c8b;
-  --stone: #f4f7f6;
-  --ink: #14233b;
-  --brass: #e9b44c;
+  --ink: #0c1014;
+  --gold: #e2a82b;
+  --cream: #fcf6e6;
+  --paper: #fffefa;
 
-  --background: var(--stone);
+  --background: var(--cream);
   --foreground: var(--ink);
-  --card: #ffffff;
+  --card: var(--paper);
   --card-foreground: var(--ink);
-  --popover: #ffffff;
+  --popover: var(--paper);
   --popover-foreground: var(--ink);
-  --primary: var(--deep);
-  --primary-foreground: #ffffff;
-  --secondary: #e7eef0;
+  --primary: var(--gold);
+  --primary-foreground: var(--ink);
+  --secondary: #f6ecd2;
   --secondary-foreground: var(--ink);
-  --muted: #eaf0f0;
-  --muted-foreground: #4a5a73;
-  --accent: #e7eef0;
+  --muted: #f8f0dc;
+  --muted-foreground: #57503f;
+  --accent: #f6ecd2;
   --accent-foreground: var(--ink);
   --destructive: #a5261f;
-  --border: #d5dee2;
-  --input: #758797;
-  --ring: var(--tile);
+  --border: #e8dbb8;
+  --input: #857a5c;
+  --ring: #7a5200;
   --radius: 0.75rem;
 }
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
-  --font-heading: "Amiri", Georgia, serif;
-  --color-deep: var(--deep);
-  --color-tile: var(--tile);
-  --color-brass: var(--brass);
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-ink: var(--ink);
+  --color-gold: var(--gold);
+  --color-cream: var(--cream);
+  --font-heading: var(--font-sans);
+  /* Teks isi minimal 16px, termasuk teks kecil bawaan komponen. */
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.5;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -75,43 +80,41 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-background text-foreground font-sans text-base leading-relaxed;
+    @apply bg-background text-foreground font-sans text-base antialiased;
+    line-height: 1.6;
+  }
+  p,
+  li,
+  [data-slot="card-description"] {
+    text-wrap: pretty;
+  }
+  a {
+    text-underline-position: from-font;
+    text-decoration-thickness: from-font;
   }
   h1,
-  h2 {
-    @apply font-heading leading-tight text-balance;
+  h2,
+  h3 {
+    @apply font-heading text-balance;
+    line-height: 1.25;
   }
 }
 
 /* Di luar @layer supaya mengalahkan outline-none bawaan shadcn (cincin 50% kurang kontras). */
 :focus-visible {
-  outline: 3px solid var(--tile);
+  outline: 3px solid var(--ring);
   outline-offset: 2px;
 }
-.khatam :focus-visible {
-  outline-color: #ffffff;
+
+.key-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-variant-ligatures: none;
 }
 
-/* Fokus tidak boleh tertutup tombol yang menempel di bawah layar ponsel. */
-@media (width < 760px) {
-  html {
-    scroll-padding-bottom: 6rem;
-  }
-}
-
-/* Pola khatam (bintang delapan), motif identitas situs. */
-.khatam {
-  background: var(--deep)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23ffffff' stroke-opacity='.11'%3E%3Cpath d='M16 16h32v32H16zM32 9.4 54.6 32 32 54.6 9.4 32zM0 32h9.4M54.6 32H64M32 0v9.4M32 54.6V64'/%3E%3C/svg%3E");
-}
-
-/* Lengkung mihrab untuk kartu key. */
-.mihrab {
-  border-radius: 50% 50% 20px 20px / 110px 110px 20px 20px;
-}
-.mihrab-inner {
-  border: 2px solid var(--brass);
-  border-radius: 50% 50% 14px 14px / 104px 104px 14px 14px;
+/* Di atas latar tinta, cincin fokus memakai emas. */
+.bg-ink :focus-visible {
+  outline-color: var(--gold);
 }
 
 @media (prefers-reduced-motion: reduce) {

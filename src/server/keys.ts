@@ -31,7 +31,7 @@ export function nextKeys(
     .query<PublicKey, [string, number]>(
       `SELECT id, code, display_name AS name FROM keys
        WHERE status = 'published' AND id NOT IN (SELECT value FROM json_each(?))
-       ORDER BY use_count, random() LIMIT ?`,
+       ORDER BY random() LIMIT ?`,
     )
     .all(JSON.stringify(exclude), size)
   const total = db

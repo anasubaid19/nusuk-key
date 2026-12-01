@@ -1,3 +1,5 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+
 const STEPS = [
   "Unduh aplikasi Nusuk dari toko aplikasi di ponselmu, lalu masuk.",
   "Buka menu Challenge di dalam aplikasi.",
@@ -8,27 +10,27 @@ const STEPS = [
 
 export function HowTo() {
   return (
-    <section
-      id="cara"
-      aria-labelledby="cara-judul"
-      className="rounded-xl border bg-card p-5"
-    >
-      <h2 id="cara-judul" className="mb-3 text-2xl">
-        Cara pakai
-      </h2>
-      <ol className="grid gap-3">
-        {STEPS.map((step, index) => (
-          <li key={step} className="flex gap-3">
-            <span
-              aria-hidden="true"
-              className="grid size-8 shrink-0 place-items-center rounded-lg bg-deep font-extrabold text-white"
-            >
-              {index + 1}
-            </span>
-            <span>{step}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <Card id="cara">
+      <CardHeader>
+        <CardTitle>
+          <h2 className="text-lg leading-[1.3] font-bold">Cara pakai</h2>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ol className="grid gap-3">
+          {STEPS.map((step, index) => (
+            <li key={step} className="flex gap-3">
+              <span
+                aria-hidden="true"
+                className="grid size-7 shrink-0 place-items-center rounded-full border text-sm font-bold"
+              >
+                {index + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </CardContent>
+    </Card>
   )
 }

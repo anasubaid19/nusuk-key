@@ -32,15 +32,13 @@ test.each([
   expect(store.mine()).toEqual([4])
 })
 
-test("persists without duplicates and reset keeps own keys", () => {
+test("persists used and own keys without duplicates", () => {
   const storage = memory()
   const store = createUsedStore(storage)
   store.markUsed(1)
   store.markUsed(1)
   store.markMine(2)
   expect(createUsedStore(storage).used()).toEqual([1])
-  store.resetUsed()
-  expect(createUsedStore(storage).used()).toEqual([])
   expect(createUsedStore(storage).mine()).toEqual([2])
 })
 
