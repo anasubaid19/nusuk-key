@@ -1,6 +1,6 @@
 import { Share08Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -22,17 +22,21 @@ export function ShareForm({ days, siteOrigin }: { days: number; siteOrigin: stri
   const [website, setWebsite] = useState("")
   const [state, setState] = useState<State>({ kind: "idle" })
 
+  const keyField = useRef<HTMLInputElement>(null)
+
+  function showError(message: string) {
+    setState({ kind: "error", message })
+    keyField.current?.focus()
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault()
     if (!extractKey(input)) {
-      return setState({
-        kind: "error",
-        message: "Format key: NG- lalu 8 huruf atau angka.",
-      })
+      return showError("Format key: NG- lalu 8 huruf atau angka.")
     }
     setState({ kind: "sending" })
     const result = await postSubmit(input, name, website)
-    if (!result.ok) return setState({ kind: "error", message: result.error })
+    if (!result.ok) return showError(result.error)
     const { status, id, code } = result.data
     if (status === "duplicate") {
       return setState({ kind: "done", message: "Key ini sudah ada.", shareCode: null })
@@ -60,6 +64,8 @@ export function ShareForm({ days, siteOrigin }: { days: number; siteOrigin: stri
           </Label>
           <Input
             id="key"
+            name="key"
+            ref={keyField}
             required
             autoComplete="off"
             autoCapitalize="off"

@@ -32,7 +32,7 @@
   --accent-foreground: var(--ink);
   --destructive: #a5261f;
   --border: #d5dee2;
-  --input: #8a9aa8;
+  --input: #758797;
   --ring: var(--tile);
   --radius: 0.75rem;
 }
@@ -81,9 +81,21 @@
   h2 {
     @apply font-heading leading-tight text-balance;
   }
-  :focus-visible {
-    outline: 3px solid var(--tile);
-    outline-offset: 2px;
+}
+
+/* Di luar @layer supaya mengalahkan outline-none bawaan shadcn (cincin 50% kurang kontras). */
+:focus-visible {
+  outline: 3px solid var(--tile);
+  outline-offset: 2px;
+}
+.khatam :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Fokus tidak boleh tertutup tombol yang menempel di bawah layar ponsel. */
+@media (width < 760px) {
+  html {
+    scroll-padding-bottom: 6rem;
   }
 }
 

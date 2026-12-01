@@ -24,6 +24,7 @@ export function KeyList({ keys }: { keys: ReturnType<typeof useKeys> }) {
                 <Button
                   variant="outline"
                   className="h-11 shrink-0 border-2 border-deep bg-card px-5 font-bold text-deep"
+                  aria-label={`${used ? "Salin lagi" : "Salin"} ${key.code}`}
                   onClick={() => keys.copy(key)}
                 >
                   {used ? "Salin lagi" : "Salin"}

@@ -19,8 +19,18 @@ function Home() {
   const keys = useKeys()
   return (
     <>
+      <a
+        href="#konten"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded-lg focus:bg-card focus:p-3 focus:font-bold"
+      >
+        Lewati ke isi
+      </a>
       <SiteHeader days={config.daysLeft} />
-      <main className="mx-auto -mt-20 grid max-w-5xl items-start gap-6 px-4 pb-10 min-[760px]:grid-cols-[1.2fr_1fr]">
+      <main
+        id="konten"
+        tabIndex={-1}
+        className="mx-auto -mt-20 grid max-w-5xl items-start gap-6 px-4 pb-10 min-[760px]:grid-cols-[1.2fr_1fr]"
+      >
         <div className="grid min-w-0 gap-5">
           <section aria-label="Ambil key">
             <KeyCard keys={keys} openEnabled={config.nusukOpenEnabled} />
