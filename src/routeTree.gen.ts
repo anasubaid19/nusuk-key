@@ -11,6 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiKeysRouteImport } from './routes/api/keys'
+import { Route as ApiKeysNextRouteImport } from './routes/api/keys.next'
+import { Route as ApiKeysIdReportRouteImport } from './routes/api/keys.$id.report'
+import { Route as ApiKeysIdUseRouteImport } from './routes/api/keys.$id.use'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +26,83 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiKeysRoute = ApiKeysRouteImport.update({
+  id: '/api/keys',
+  path: '/api/keys',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiKeysNextRoute = ApiKeysNextRouteImport.update({
+  id: '/next',
+  path: '/next',
+  getParentRoute: () => ApiKeysRoute,
+} as any)
+const ApiKeysIdReportRoute = ApiKeysIdReportRouteImport.update({
+  id: '/$id/report',
+  path: '/$id/report',
+  getParentRoute: () => ApiKeysRoute,
+} as any)
+const ApiKeysIdUseRoute = ApiKeysIdUseRouteImport.update({
+  id: '/$id/use',
+  path: '/$id/use',
+  getParentRoute: () => ApiKeysRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/keys': typeof ApiKeysRouteWithChildren
+  '/api/keys/next': typeof ApiKeysNextRoute
+  '/api/keys/$id/report': typeof ApiKeysIdReportRoute
+  '/api/keys/$id/use': typeof ApiKeysIdUseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/keys': typeof ApiKeysRouteWithChildren
+  '/api/keys/next': typeof ApiKeysNextRoute
+  '/api/keys/$id/report': typeof ApiKeysIdReportRoute
+  '/api/keys/$id/use': typeof ApiKeysIdUseRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/keys': typeof ApiKeysRouteWithChildren
+  '/api/keys/next': typeof ApiKeysNextRoute
+  '/api/keys/$id/report': typeof ApiKeysIdReportRoute
+  '/api/keys/$id/use': typeof ApiKeysIdUseRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/health'
+  fullPaths:
+    | '/'
+    | '/api/health'
+    | '/api/keys'
+    | '/api/keys/next'
+    | '/api/keys/$id/report'
+    | '/api/keys/$id/use'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/health'
-  id: '__root__' | '/' | '/api/health'
+  to:
+    | '/'
+    | '/api/health'
+    | '/api/keys'
+    | '/api/keys/next'
+    | '/api/keys/$id/report'
+    | '/api/keys/$id/use'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/health'
+    | '/api/keys'
+    | '/api/keys/next'
+    | '/api/keys/$id/report'
+    | '/api/keys/$id/use'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiKeysRoute: typeof ApiKeysRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +121,56 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/keys': {
+      id: '/api/keys'
+      path: '/api/keys'
+      fullPath: '/api/keys'
+      preLoaderRoute: typeof ApiKeysRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/keys/next': {
+      id: '/api/keys/next'
+      path: '/next'
+      fullPath: '/api/keys/next'
+      preLoaderRoute: typeof ApiKeysNextRouteImport
+      parentRoute: typeof ApiKeysRoute
+    }
+    '/api/keys/$id/report': {
+      id: '/api/keys/$id/report'
+      path: '/$id/report'
+      fullPath: '/api/keys/$id/report'
+      preLoaderRoute: typeof ApiKeysIdReportRouteImport
+      parentRoute: typeof ApiKeysRoute
+    }
+    '/api/keys/$id/use': {
+      id: '/api/keys/$id/use'
+      path: '/$id/use'
+      fullPath: '/api/keys/$id/use'
+      preLoaderRoute: typeof ApiKeysIdUseRouteImport
+      parentRoute: typeof ApiKeysRoute
+    }
   }
 }
+
+interface ApiKeysRouteChildren {
+  ApiKeysNextRoute: typeof ApiKeysNextRoute
+  ApiKeysIdReportRoute: typeof ApiKeysIdReportRoute
+  ApiKeysIdUseRoute: typeof ApiKeysIdUseRoute
+}
+
+const ApiKeysRouteChildren: ApiKeysRouteChildren = {
+  ApiKeysNextRoute: ApiKeysNextRoute,
+  ApiKeysIdReportRoute: ApiKeysIdReportRoute,
+  ApiKeysIdUseRoute: ApiKeysIdUseRoute,
+}
+
+const ApiKeysRouteWithChildren =
+  ApiKeysRoute._addFileChildren(ApiKeysRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiKeysRoute: ApiKeysRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
