@@ -1,4 +1,8 @@
+import { Database } from "bun:sqlite"
 import { expect, test } from "bun:test"
+import { mkdtempSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { loadConfig } from "../src/server/config"
 import { openDb } from "../src/server/db"
 
@@ -35,6 +39,8 @@ test("loadConfig applies defaults", () => {
   expect(c.challengeEnd).toBe("2026-12-20")
   expect(c.nusukOpenEnabled).toBe(true)
   expect(c.port).toBe(3000)
+  expect(c.priorityUses).toBe(10)
+  expect(c.warmSize).toBe(100)
 })
 
 test("loadConfig rejects weak or missing settings", () => {
@@ -42,4 +48,25 @@ test("loadConfig rejects weak or missing settings", () => {
   expect(() => loadConfig({ ...env, ADMIN_PASSWORD: "pendek" })).toThrow("ADMIN_PASSWORD")
   expect(() => loadConfig({ ...env, SITE_ORIGIN: "" })).toThrow("SITE_ORIGIN")
   expect(() => loadConfig({ ...env, CHALLENGE_END: "besok" })).toThrow("CHALLENGE_END")
+})
+
+test("loadConfig reads rotation settings and ignores nonsense", () => {
+  const c = loadConfig({ ...env, PRIORITY_USES: "5", WARM_SIZE: "abc" })
+  expect(c.priorityUses).toBe(5)
+  expect(c.warmSize).toBe(100)
+})
+
+test("an existing database gains the source column without losing keys", () => {
+  const path = join(mkdtempSync(join(tmpdir(), "nk-")), "lama.db")
+  const old = new Database(path, { create: true })
+  old.run(`CREATE TABLE keys (id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+    display_name TEXT, status TEXT NOT NULL, use_count INTEGER NOT NULL DEFAULT 0,
+    report_count INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, published_at INTEGER)`)
+  old.run(
+    "INSERT INTO keys (code, status, created_at) VALUES ('NG-aaaaaaaa', 'published', 1)",
+  )
+  old.close()
+  openDb(path).close()
+  const rows = openDb(path).query("SELECT code, source FROM keys").all()
+  expect(rows).toEqual([{ code: "NG-aaaaaaaa", source: "site" }])
 })

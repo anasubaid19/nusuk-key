@@ -2,42 +2,79 @@ import type { Database } from "bun:sqlite"
 
 export type PublicKey = { id: number; code: string; name: string | null }
 
+export type Source = "site" | "import"
+export type Rotation = { quota: number; warmSize: number }
+
 export const REPORT_THRESHOLD = 3
 const MAX_BATCH = 20
+/** Satu dari setiap enam tempat diberikan ke key lama (kartu utama + 5 baris daftar). */
+const OLD_EVERY = 6
+const DEFAULT_ROTATION: Rotation = { quota: 10, warmSize: 100 }
 
 export function submitKey(
   db: Database,
   code: string,
   name: string | null,
   now: number,
+  source: Source = "site",
 ): { status: "created"; id: number } | { status: "duplicate" } {
   const row = db
-    .query<{ id: number }, [string, string | null, number, number]>(
-      `INSERT INTO keys (code, display_name, status, created_at, published_at)
-       VALUES (?, ?, 'published', ?, ?)
+    .query<{ id: number }, [string, string | null, number, number, string]>(
+      `INSERT INTO keys (code, display_name, status, created_at, published_at, source)
+       VALUES (?, ?, 'published', ?, ?, ?)
        ON CONFLICT (code) DO NOTHING RETURNING id`,
     )
-    .get(code, name, now, now)
+    .get(code, name, now, now, source)
   return row ? { status: "created", id: row.id } : { status: "duplicate" }
+}
+
+// ?1 = daftar id yang dikecualikan (JSON), ?2 = jatah, ?3 = ukuran kelompok hangat.
+const AVAILABLE = `SELECT id, code, display_name AS name FROM keys
+  WHERE status = 'published' AND id NOT IN (SELECT value FROM json_each(?1))`
+const WARM_IDS = `SELECT id FROM keys
+  WHERE status = 'published' AND source = 'site' AND use_count >= ?2
+  ORDER BY created_at DESC, id DESC LIMIT ?3`
+const GROUPS = {
+  fresh: `${AVAILABLE} AND source = 'site' AND use_count < ?2
+    ORDER BY use_count, random() LIMIT ?4`,
+  warm: `${AVAILABLE} AND id IN (${WARM_IDS}) ORDER BY random() LIMIT ?4`,
+  old: `${AVAILABLE} AND NOT (source = 'site' AND use_count < ?2)
+    AND id NOT IN (${WARM_IDS}) ORDER BY random() LIMIT ?4`,
+}
+
+/** Susun tempat: lima untuk kiriman situs, satu untuk key lama; kelompok kosong digantikan. */
+function arrange(priority: PublicKey[], old: PublicKey[], size: number): PublicKey[] {
+  const result: PublicKey[] = []
+  let p = 0
+  let o = 0
+  while (result.length < size && (p < priority.length || o < old.length)) {
+    const wantsOld = result.length % OLD_EVERY === OLD_EVERY - 1
+    const useOld = o < old.length && (wantsOld || p >= priority.length)
+    result.push((useOld ? old[o++] : priority[p++]) as PublicKey)
+  }
+  return result
 }
 
 export function nextKeys(
   db: Database,
   exclude: number[],
   limit: number,
+  { quota, warmSize }: Rotation = DEFAULT_ROTATION,
 ): { keys: PublicKey[]; totalPublished: number } {
   const size = Math.min(Math.max(Math.trunc(limit) || 1, 1), MAX_BATCH)
-  const keys = db
-    .query<PublicKey, [string, number]>(
-      `SELECT id, code, display_name AS name FROM keys
-       WHERE status = 'published' AND id NOT IN (SELECT value FROM json_each(?))
-       ORDER BY random() LIMIT ?`,
-    )
-    .all(JSON.stringify(exclude), size)
+  const excluded = JSON.stringify(exclude)
+  const pick = (sql: string) =>
+    db
+      .query<PublicKey, Record<string, string | number>>(sql)
+      .all({ "?1": excluded, "?2": quota, "?3": warmSize, "?4": size })
+  const priority = [...pick(GROUPS.fresh), ...pick(GROUPS.warm)]
   const total = db
     .query<{ n: number }, []>("SELECT count(*) AS n FROM keys WHERE status = 'published'")
     .get()
-  return { keys, totalPublished: total?.n ?? 0 }
+  return {
+    keys: arrange(priority, pick(GROUPS.old), size),
+    totalPublished: total?.n ?? 0,
+  }
 }
 
 function isPublished(db: Database, keyId: number): boolean {

@@ -7,6 +7,10 @@ export type Config = {
   challengeEnd: string
   nusukOpenEnabled: boolean
   port: number
+  /** Kiriman situs didahulukan sampai dipakai sebanyak ini. */
+  priorityUses: number
+  /** Banyaknya kiriman situs terbaru yang masih sering tampil setelah jatahnya habis. */
+  warmSize: number
 }
 
 type Env = Record<string, string | undefined>
@@ -27,6 +31,11 @@ function isoDate(env: Env, name: string, fallback: string): string {
   return value
 }
 
+function positiveInt(env: Env, name: string, fallback: number): number {
+  const value = Number(env[name])
+  return Number.isInteger(value) && value > 0 ? value : fallback
+}
+
 export function loadConfig(env: Env): Config {
   return {
     databasePath: env.DATABASE_PATH || "./data/app.db",
@@ -37,5 +46,7 @@ export function loadConfig(env: Env): Config {
     challengeEnd: isoDate(env, "CHALLENGE_END", "2026-12-20"),
     nusukOpenEnabled: env.NUSUK_OPEN_ENABLED !== "false",
     port: Number(env.PORT) || 3000,
+    priorityUses: positiveInt(env, "PRIORITY_USES", 10),
+    warmSize: positiveInt(env, "WARM_SIZE", 100),
   }
 }

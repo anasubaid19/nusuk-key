@@ -68,7 +68,8 @@ export async function handleNext(request: Request, deps: Deps): Promise<Response
     exclude.length <= MAX_EXCLUDE &&
     exclude.every((id) => Number.isSafeInteger(id))
   if (!isIdList || typeof limit !== "number") return fail(400, "Isian tidak terbaca.")
-  return json(nextKeys(deps.db, exclude as number[], limit))
+  const { priorityUses: quota, warmSize } = deps.config
+  return json(nextKeys(deps.db, exclude as number[], limit, { quota, warmSize }))
 }
 
 export async function handleUse(

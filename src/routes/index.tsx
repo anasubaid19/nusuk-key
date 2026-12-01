@@ -71,7 +71,7 @@ function Home() {
                 {keys.notice}
               </p>
             </section>
-            <KeyList keys={keys} />
+            <KeyList keys={keys} openEnabled={config.nusukOpenEnabled} />
           </TabsContent>
           {/* Tetap terpasang supaya isian tidak hilang saat pindah tab. */}
           <TabsContent

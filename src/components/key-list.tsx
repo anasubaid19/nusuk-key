@@ -1,3 +1,5 @@
+import { Copy01Icon, LinkSquare02Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { Fragment } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -10,10 +12,13 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@/components/ui/item"
+import { nusukLink } from "../lib/key"
 import type { useKeys } from "../lib/use-keys"
 import { ManualCopy } from "./key-card"
 
-export function KeyList({ keys }: { keys: ReturnType<typeof useKeys> }) {
+type Props = { keys: ReturnType<typeof useKeys>; openEnabled: boolean }
+
+export function KeyList({ keys, openEnabled }: Props) {
   if (keys.phase !== "ready" || keys.others.length === 0) return null
   return (
     <Card>
@@ -26,7 +31,6 @@ export function KeyList({ keys }: { keys: ReturnType<typeof useKeys> }) {
         <ItemGroup>
           {keys.others.map((key, index) => {
             const used = keys.usedIds.includes(key.id)
-            const label = used ? "Sudah disalin" : "Salin"
             return (
               <Fragment key={key.id}>
                 {index > 0 && <ItemSeparator />}
@@ -39,15 +43,39 @@ export function KeyList({ keys }: { keys: ReturnType<typeof useKeys> }) {
                       <bdi>{key.name ?? "Hamba Allah"}</bdi>
                     </ItemDescription>
                   </ItemContent>
-                  <ItemActions>
-                    <Button
-                      variant="outline"
-                      disabled={used}
-                      aria-label={`${label} ${key.code}`}
-                      onClick={() => keys.copy(key)}
-                    >
-                      {label}
-                    </Button>
+                  {/* Di layar sempit tombol turun ke baris sendiri, berdampingan. */}
+                  <ItemActions className="w-full min-[480px]:w-auto">
+                    {used ? (
+                      <Button variant="outline" className="flex-1" disabled>
+                        Sudah disalin
+                      </Button>
+                    ) : (
+                      <>
+                        <Button
+                          variant="outline"
+                          className="flex-1"
+                          aria-label={`Salin ${key.code}`}
+                          onClick={() => keys.copy(key)}
+                        >
+                          <HugeiconsIcon icon={Copy01Icon} aria-hidden="true" />
+                          Salin
+                        </Button>
+                        {openEnabled && (
+                          <Button asChild className="flex-1">
+                            <a
+                              href={nusukLink(key.code)}
+                              target="_blank"
+                              rel="noopener"
+                              aria-label={`Buka di Nusuk ${key.code}`}
+                              onClick={() => keys.open(key)}
+                            >
+                              <HugeiconsIcon icon={LinkSquare02Icon} aria-hidden="true" />
+                              Buka di Nusuk
+                            </a>
+                          </Button>
+                        )}
+                      </>
+                    )}
                   </ItemActions>
                   {keys.manualCode === key.code && <ManualCopy code={key.code} />}
                 </Item>

@@ -80,7 +80,12 @@ Informasi tentang periode, hadiah, dan key harian **belum terkonfirmasi sumber r
 - Setelah berhasil: tombol bagikan ke WhatsApp berisi ajakan dan alamat situs.
 
 ### Giliran
-- Tampilkan key `published` secara acak murni (diubah pemilik; semula paling jarang dipakai dulu).
+- Tiga kelompok (diubah pemilik; semula acak murni):
+  1. Baru: kiriman situs yang belum `PRIORITY_USES` (10) kali dipakai, paling sedikit lebih dulu.
+  2. Hangat: `WARM_SIZE` (100) kiriman situs terbaru yang jatahnya habis, diacak.
+  3. Lama: sisanya, termasuk semua key impor (`source = 'import'`), diacak.
+  Dari setiap enam tempat, lima diisi kelompok 1 lalu 2, satu diisi kelompok 3. Kelompok kosong
+  digantikan kelompok lain.
 - Key yang sudah dipakai browser ini (disimpan di localStorage) tidak ditawarkan lagi; key kiriman
   sendiri juga tidak. Setelah disalin atau dibuka, tombol key itu langsung terkunci ("Sudah disalin") dan
   tersedia "Ambil key berikutnya". Bila habis, tidak ada opsi menampilkan ulang, hanya "Cek key baru".

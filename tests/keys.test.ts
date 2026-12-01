@@ -36,15 +36,6 @@ test("nextKeys returns only public fields", () => {
   expect(nextKeys(db, [], 10).keys).toEqual([{ id: a, code: "NG-aaaaaaaa", name: "Ali" }])
 })
 
-test("order is random, so neither old nor heavily used keys get buried", () => {
-  const ids = ["1", "2", "3", "4", "5"].map((c) => add(`NG-aaaaaaa${c}`))
-  db.run("UPDATE keys SET use_count = 100 WHERE id = ?", [ids[0] as number])
-  const firsts = new Set(
-    Array.from({ length: 200 }, () => nextKeys(db, [], 5).keys[0]?.id),
-  )
-  expect([...firsts].sort()).toEqual([...ids].sort())
-})
-
 test("exclusion, empty states and limit clamp", () => {
   expect(nextKeys(db, [], 5)).toEqual({ keys: [], totalPublished: 0 })
   const ids = Array.from({ length: 25 }, (_, i) =>
@@ -77,4 +68,67 @@ test("three different visitors hide a key", () => {
   expect(column(id, "status")).toBe("hidden")
   expect(nextKeys(db, [], 5).totalPublished).toBe(0)
   expect(reportKey(db, 999, "v1", NOW)).toBe("not_found")
+})
+
+const ROTATION = { quota: 3, warmSize: 2 }
+const used = (id: number, count: number) =>
+  db.run("UPDATE keys SET use_count = ? WHERE id = ?", [count, id])
+function addImported(code: string): number {
+  const result = submitKey(db, code, null, NOW, "import")
+  if (result.status !== "created") throw new Error("seharusnya baru")
+  return result.id
+}
+function addAt(code: string, at: number): number {
+  const result = submitKey(db, code, null, at)
+  if (result.status !== "created") throw new Error("seharusnya baru")
+  return result.id
+}
+const order = (limit = 20) => nextKeys(db, [], limit, ROTATION).keys.map((k) => k.id)
+
+test("site keys under their quota come first, fewest used first", () => {
+  addImported("NG-impor001")
+  const spent = add("NG-aaaaaaa1")
+  const some = add("NG-aaaaaaa2")
+  const none = add("NG-aaaaaaa3")
+  used(spent, 3)
+  used(some, 2)
+  expect(order().slice(0, 3)).toEqual([none, some, spent])
+})
+
+test("imported keys never get the new-key priority and are shuffled", () => {
+  const imports = ["1", "2", "3", "4"].map((c) => addImported(`NG-impor00${c}`))
+  const mine = add("NG-aaaaaaa1")
+  expect(order()[0]).toBe(mine)
+  const seconds = new Set(Array.from({ length: 200 }, () => order()[1]))
+  expect([...seconds].sort()).toEqual([...imports].sort())
+})
+
+test("only the newest spent site keys stay warm, ahead of the rest", () => {
+  const oldest = addAt("NG-aaaaaaa1", NOW - 3000)
+  const middle = addAt("NG-aaaaaaa2", NOW - 2000)
+  const newest = addAt("NG-aaaaaaa3", NOW - 1000)
+  for (const id of [oldest, middle, newest]) used(id, 5)
+  const imported = addImported("NG-impor001")
+  for (let i = 0; i < 30; i++) {
+    const ids = order()
+    expect(ids.slice(0, 2).sort()).toEqual([middle, newest].sort())
+    expect(ids.slice(2).sort()).toEqual([oldest, imported].sort())
+  }
+})
+
+test("every sixth place goes to an old key", () => {
+  const site = Array.from({ length: 12 }, (_, i) =>
+    add(`NG-situs${String(i).padStart(3, "0")}`),
+  )
+  const imports = Array.from({ length: 5 }, (_, i) => addImported(`NG-impor00${i}`))
+  const ids = order(12)
+  expect(imports).toContain(ids[5] as number)
+  expect(imports).toContain(ids[11] as number)
+  for (const i of [0, 1, 2, 3, 4, 6, 7, 8, 9, 10])
+    expect(site).toContain(ids[i] as number)
+})
+
+test("one group fills in when the other is empty, without duplicates", () => {
+  const site = Array.from({ length: 8 }, (_, i) => add(`NG-situs00${i}`))
+  expect(order().sort()).toEqual([...site].sort())
 })

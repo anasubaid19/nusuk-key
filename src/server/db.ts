@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS keys (
   use_count INTEGER NOT NULL DEFAULT 0,
   report_count INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL,
-  published_at INTEGER
+  published_at INTEGER,
+  source TEXT NOT NULL DEFAULT 'site' CHECK (source IN ('site', 'import'))
 );
 CREATE INDEX IF NOT EXISTS keys_rotation ON keys (status, use_count);
 CREATE TABLE IF NOT EXISTS key_reports (
@@ -40,6 +41,15 @@ CREATE TABLE IF NOT EXISTS admin_sessions (
 );
 `
 
+/** Database versi pertama belum punya kolom `source`. */
+function migrate(db: Database): void {
+  const columns = db.query<{ name: string }, []>("PRAGMA table_info(keys)").all()
+  if (columns.some((column) => column.name === "source")) return
+  db.run(
+    "ALTER TABLE keys ADD COLUMN source TEXT NOT NULL DEFAULT 'site' CHECK (source IN ('site', 'import'))",
+  )
+}
+
 export function openDb(path: string): Database {
   if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true })
   const db = new Database(path, { create: true })
@@ -47,6 +57,7 @@ export function openDb(path: string): Database {
   db.run("PRAGMA foreign_keys = ON")
   db.run("PRAGMA busy_timeout = 5000")
   db.exec(SCHEMA)
+  migrate(db)
   return db
 }
 
