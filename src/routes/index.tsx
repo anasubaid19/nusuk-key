@@ -42,7 +42,11 @@ function Home() {
         </div>
         <div className="grid min-w-0 gap-5">
           <HowTo />
-          <ShareForm days={config.daysLeft} siteOrigin={config.siteOrigin} />
+          <ShareForm
+            days={config.daysLeft}
+            siteOrigin={config.siteOrigin}
+            onOwnKey={keys.addOwn}
+          />
           <SafetyNotes />
         </div>
       </main>

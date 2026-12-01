@@ -37,3 +37,13 @@ test("nusukLink and whatsappLink", () => {
   expect(text).toContain("NG-aB3dE6gH")
   expect(text).toContain("https://contoh.test")
 })
+
+test.each([
+  ["Diskon 100%! https://x/app?id%3DNG%2DZz99Yy88", "NG-Zz99Yy88"],
+  ["NG‎-aB3dE6gH", "NG-aB3dE6gH"],
+  ["NG­aB3dE6gH", "NG-aB3dE6gH"],
+  ["NG−aB3dE6gH", "NG-aB3dE6gH"],
+  ["NG－aB3dE6gH", "NG-aB3dE6gH"],
+])("pasted variants %p", (input, expected) => {
+  expect(extractKey(input)).toBe(expected)
+})

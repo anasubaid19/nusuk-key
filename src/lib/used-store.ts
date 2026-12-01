@@ -18,7 +18,15 @@ export function createUsedStore(storage: Storage | null) {
   let used = read(storage, USED)
   let mine = read(storage, MINE)
 
+  // Instans lain (tab lain) bisa menulis lebih dulu: gabungkan sebelum menulis.
+  function refresh() {
+    used = [...new Set([...read(storage, USED), ...used])]
+    mine = [...new Set([...read(storage, MINE), ...mine])]
+  }
+
   function save() {
+    mine = mine.slice(-MAX_IDS)
+    used = used.slice(Math.max(used.length - (MAX_IDS - mine.length), 0))
     try {
       storage?.setItem(USED, JSON.stringify(used))
       storage?.setItem(MINE, JSON.stringify(mine))
@@ -35,15 +43,17 @@ export function createUsedStore(storage: Storage | null) {
     used: () => used,
     mine: () => mine,
     markUsed(id: number) {
-      used = add(used, id).slice(-(MAX_IDS - mine.length))
+      refresh()
+      used = add(used, id)
       save()
     },
     markMine(id: number) {
-      mine = add(mine, id).slice(-MAX_IDS)
-      used = used.slice(-(MAX_IDS - mine.length) || used.length)
+      refresh()
+      mine = add(mine, id)
       save()
     },
     resetUsed() {
+      refresh()
       used = []
       save()
     },

@@ -1,4 +1,4 @@
-import type { Database } from "bun:sqlite"
+import { Database } from "bun:sqlite"
 import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs"
 import { dirname, join } from "node:path"
 import type { Config } from "./config"
@@ -39,11 +39,23 @@ export function runCleanup(db: Database, config: Config, now: number): void {
   for (const name of listBackups(dir)) rmSync(join(dir, name))
 }
 
+/** Salinan cadangan tidak membawa hash pengunjung atau sesi admin. */
+function stripVisitorData(file: string): void {
+  const copy = new Database(file)
+  copy.run("PRAGMA secure_delete = ON")
+  for (const table of ["key_reports", "key_uses", "rate_hits", "admin_sessions"]) {
+    copy.run(`DELETE FROM ${table}`)
+  }
+  copy.run("VACUUM")
+  copy.close()
+}
+
 export function runBackup(db: Database, dir: string, now: number, keep = 7): string {
   mkdirSync(dir, { recursive: true })
   const file = join(dir, `app-${now}.db`)
   rmSync(file, { force: true })
   db.run("VACUUM INTO ?", [file])
+  stripVisitorData(file)
   for (const name of listBackups(dir).slice(0, -keep)) rmSync(join(dir, name))
   return file
 }

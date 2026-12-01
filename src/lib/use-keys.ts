@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import type { PublicKey } from "../server/keys"
 import { fetchNext, postReport, postUse } from "./api-client"
 import { copyText } from "./clipboard"
+import { emptyReason, mergeQueue } from "./queue"
 import { browserStorage, createUsedStore, type UsedStore } from "./used-store"
 
 const BATCH = 20
@@ -41,7 +42,13 @@ export function useKeys() {
         return
       }
       setTotal(result.data.totalPublished)
-      setQueue([...kept, ...result.data.keys])
+      // Digabung ke antrean terbaru: pengguna bisa sudah melewati key selagi menunggu.
+      setQueue((now) =>
+        mergeQueue(now, result.data.keys, {
+          gone: new Set([...skipped.current, ...getStore().mine()]),
+          used: new Set(getStore().used()),
+        }),
+      )
       setPhase("ready")
     },
     [getStore],
@@ -67,7 +74,7 @@ export function useKeys() {
   function drop(id: number, message: string) {
     skipped.current.add(id)
     const rest = queue.filter((key) => key.id !== id)
-    setQueue(rest)
+    setQueue((now) => now.filter((key) => key.id !== id))
     setManualCode("")
     setNotice(message)
     if (rest.length <= visible) load(rest)
@@ -89,13 +96,23 @@ export function useKeys() {
     skipped.current.clear()
     setUsedIds([])
     setNotice("")
+    setQueue([])
     load([])
   }
 
+  function addOwn(id: number) {
+    getStore().markMine(id)
+    const rest = queue.filter((key) => key.id !== id)
+    setQueue((now) => now.filter((key) => key.id !== id))
+    if (rest.length === 0) load([])
+  }
+
   const current = queue[0]
+  const hasHistory = (store.current?.used().length ?? 0) > 0 || skipped.current.size > 0
   return {
     phase,
-    total,
+    emptyReason: emptyReason(total, hasHistory),
+    addOwn,
     current,
     others: queue.slice(1, 1 + visible),
     hasMore: queue.length > 1 + visible,

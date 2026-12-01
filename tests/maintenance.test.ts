@@ -72,3 +72,17 @@ test("backup keeps seven readable copies", () => {
   const copy = new Database(last, { readonly: true })
   expect(count(copy, "keys")).toBe(1)
 })
+
+test("backups carry no visitor hashes", () => {
+  const { db, backups } = setup()
+  db.run("INSERT INTO key_reports (key_id, visitor_hash, created_at) VALUES (1, 'h', 1)")
+  db.run("INSERT INTO key_uses (key_id, visitor_hash, day) VALUES (1, 'h', '2026-12-10')")
+  db.run("INSERT INTO rate_hits VALUES ('submit', 'h', 1)")
+  db.run("INSERT INTO admin_sessions VALUES ('t', 1)")
+  const copy = new Database(runBackup(db, backups, NOW), { readonly: true })
+  for (const table of ["key_reports", "key_uses", "rate_hits", "admin_sessions"]) {
+    expect(count(copy, table)).toBe(0)
+  }
+  expect(count(copy, "keys")).toBe(1)
+  expect(count(db, "key_uses")).toBe(1)
+})

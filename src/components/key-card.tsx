@@ -35,7 +35,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 }
 
 export function KeyCard({ keys, openEnabled }: { keys: Keys; openEnabled: boolean }) {
-  const { phase, current, total, manualCode } = keys
+  const { phase, current, emptyReason, manualCode } = keys
 
   if (phase === "loading") {
     return (
@@ -59,21 +59,22 @@ export function KeyCard({ keys, openEnabled }: { keys: Keys; openEnabled: boolea
   if (!current) {
     return (
       <Frame>
-        {total === 0 ? (
-          <>
-            <p className="mb-4">
-              Belum ada key yang dapat ditampilkan. Kamu bisa menjadi orang pertama yang
-              membagikannya.
-            </p>
-            <Button asChild className={BIG}>
-              <a href="#bagikan">Bagikan key kamu</a>
-            </Button>
-          </>
-        ) : (
+        {emptyReason === "used" ? (
           <>
             <p className="mb-4">Semua key di sini sudah kamu pakai.</p>
             <Button className={BIG} onClick={keys.showAgain}>
               Tampilkan lagi
+            </Button>
+          </>
+        ) : (
+          <>
+            <p className="mb-4">
+              {emptyReason === "none"
+                ? "Belum ada key yang dapat ditampilkan. Kamu bisa menjadi orang pertama yang membagikannya."
+                : "Baru ada key milikmu di sini. Key peserta lain akan muncul setelah mereka berbagi."}
+            </p>
+            <Button asChild className={BIG}>
+              <a href="#bagikan">Bagikan key kamu</a>
             </Button>
           </>
         )}

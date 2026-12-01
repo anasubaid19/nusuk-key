@@ -52,3 +52,12 @@ test("drops the oldest beyond five thousand in total", () => {
   expect(store.used()[0]).toBe(3)
   expect(store.used().at(-1)).toBe(5001)
 })
+
+test("a second instance's own key is not erased by a later save", () => {
+  const storage = memory()
+  const page = createUsedStore(storage)
+  createUsedStore(storage).markMine(42)
+  page.markUsed(7)
+  expect(page.mine()).toEqual([42])
+  expect(createUsedStore(storage).mine()).toEqual([42])
+})

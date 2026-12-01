@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { postSubmit } from "../lib/api-client"
 import { extractKey, whatsappLink } from "../lib/key"
-import { browserStorage, createUsedStore } from "../lib/used-store"
 import { DISCLAIMER } from "./site-header"
 
 type State =
@@ -16,7 +15,13 @@ type State =
 
 const FIELD = "mt-1 h-13 rounded-xl bg-card text-base md:text-base"
 
-export function ShareForm({ days, siteOrigin }: { days: number; siteOrigin: string }) {
+type Props = {
+  days: number
+  siteOrigin: string
+  onOwnKey: (id: number) => void
+}
+
+export function ShareForm({ days, siteOrigin, onOwnKey }: Props) {
   const [input, setInput] = useState("")
   const [name, setName] = useState("")
   const [website, setWebsite] = useState("")
@@ -41,7 +46,7 @@ export function ShareForm({ days, siteOrigin }: { days: number; siteOrigin: stri
     if (status === "duplicate") {
       return setState({ kind: "done", message: "Key ini sudah ada.", shareCode: null })
     }
-    if (id) createUsedStore(browserStorage()).markMine(id)
+    if (id) onOwnKey(id)
     setInput("")
     setState({ kind: "done", message: "Key berhasil dikirim.", shareCode: code })
   }
