@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Berbagi Key</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#173a6a;--tile:#137c8b;--stone:#f4f7f6;--card:#fff;--ink:#14233b;--muted:#4a5a73;--brass:#e9b44c;--line:#d5dee2}
+body.zamrud{--deep:#0f4a3c;--tile:#2a7a62;--stone:#f5f6f1;--ink:#142a23;--muted:#4b5f57;--line:#d8ded5}
+body.malam{--deep:#2b2459;--tile:#6a4c93;--stone:#f6f4f9;--ink:#1d1836;--muted:#575074;--line:#ddd8e8}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--stone);color:var(--ink);padding-bottom:40px}
+h1,h2{font-family:Amiri,Georgia,serif;line-height:1.25}
+.picker{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;background:#222;color:#fff;font-size:14px}
+.picker button{width:auto;font-size:14px;font-family:inherit;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid #777;background:transparent;color:#fff;cursor:pointer}
+.picker button[aria-pressed=true]{background:#fff;color:#111}
+header{background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23ffffff' stroke-opacity='.11'%3E%3Cpath d='M16 16h32v32H16zM32 9.4 54.6 32 32 54.6 9.4 32zM0 32h9.4M54.6 32H64M32 0v9.4M32 54.6V64'/%3E%3C/svg%3E");color:#fff;padding:16px 20px 112px}
+.wrap{max-width:1080px;margin:0 auto}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:800}
+.brand a{color:#fff;font-weight:600;font-size:14px}
+h1{font-size:clamp(27px,3.6vw,38px);margin:12px 0 4px;text-align:center}
+header p{text-align:center;max-width:46ch;margin:0 auto;opacity:.92}
+main{max-width:1080px;margin:-90px auto 0;padding:0 16px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start}
+.arch{background:var(--card);border-radius:50% 50% 20px 20px / 110px 110px 20px 20px;padding:8px;box-shadow:0 18px 40px rgba(20,35,59,.18)}
+.inner{border:2px solid var(--brass);border-radius:50% 50% 14px 14px / 104px 104px 14px 14px;padding:24px 22px 14px;text-align:center}
+.star{width:44px;height:44px;margin:0 auto 6px;display:block;color:var(--brass)}
+.code{font:800 clamp(28px,8vw,44px)/1.3 ui-monospace,Menlo,monospace;margin:6px 0 4px;word-break:break-all}
+.by{color:var(--muted);font-size:14px;margin-bottom:18px}
+button,.btn{font-family:inherit;font-size:17px;font-weight:800;min-height:54px;border-radius:14px;border:2px solid var(--deep);cursor:pointer;width:100%;background:var(--deep);color:#fff}
+button.alt{background:transparent;color:var(--deep)}
+button.text{border:0;background:transparent;color:var(--tile);font-size:15px;font-weight:600;min-height:44px;text-decoration:underline;width:auto;padding:0 10px}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.stack{display:grid;gap:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+h2{font-size:25px;margin-bottom:10px}
+ol{list-style:none;padding:0;display:grid;gap:14px;counter-reset:s}
+ol li{counter-increment:s;display:flex;gap:12px}
+ol li::before{content:counter(s);flex:none;width:32px;height:32px;display:grid;place-items:center;background:var(--tile);color:#fff;font-weight:800;border-radius:9px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input{width:100%;min-height:52px;font:16px inherit;padding:0 14px;border:1.5px solid var(--line);border-radius:12px}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row b{font:800 18px ui-monospace,Menlo,monospace}
+.row button{width:auto;min-height:44px;padding:0 20px;font-size:15px}
+.side{display:grid;gap:20px}
+.dock{display:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90vw}
+.toast.on{opacity:1}
+.phone{max-width:1080px;margin:48px auto 0;text-align:center;padding:0 16px}
+.phone iframe{width:390px;max-width:100%;height:760px;border:10px solid #1c1c1e;border-radius:40px;background:#fff}
+@media (max-width:760px){
+ main{grid-template-columns:1fr}
+ body{padding-bottom:96px}
+ .dock{display:block;position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+ .toast{bottom:104px}
+}
+body.framed .picker,body.framed .phone{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="picker">Pilih warna:
+ <button data-t="" aria-pressed="true">Biru ubin</button>
+ <button data-t="zamrud" aria-pressed="false">Hijau zamrud</button>
+ <button data-t="malam" aria-pressed="false">Ungu senja</button>
+ <span>Mockup saja, semua key hanya contoh.</span>
+</div>
+
+<header><div class="wrap">
+ <div class="brand"><span>Berbagi Key</span><a href="#cara">Cara pakai</a></div>
+ <h1>Saling berbagi key, saling membantu</h1>
+ <p>Pakai satu key dari peserta lain di aplikasi Nusuk, lalu bagikan key milikmu.</p>
+</div></header>
+
+<main>
+ <section class="stack" aria-label="Ambil key">
+  <div class="arch"><div class="inner">
+   <svg class="star" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M11 11h26v26H11zM24 5.6 42.4 24 24 42.4 5.6 24z"/></svg>
+   <div class="by">Key untukmu</div>
+   <div class="code" id="code">NG-a7Xk2PqM</div>
+   <div class="by">Dibagikan oleh Hamba Allah</div>
+   <div class="stack">
+    <button data-open>Buka di Nusuk</button>
+    <button class="alt" data-copy>Salin key</button>
+   </div>
+   <button class="text" id="next">Tidak diterima? Coba key lain</button>
+   <button class="text" data-report>Laporkan key</button>
+  </div></div>
+
+  <div class="box">
+   <h2>Key lainnya</h2>
+   <div class="row"><b>NG-Rt4mZ09a</b><button class="alt" data-copy>Salin</button></div>
+   <div class="row"><b>NG-p3LqW8vN</b><button class="alt" data-copy>Salin</button></div>
+   <div class="row"><b>NG-Hd62bYcE</b><button class="alt" data-copy>Salin</button></div>
+  </div>
+ </section>
+
+ <div class="side">
+  <section class="box" id="cara">
+   <h2>Cara pakai</h2>
+   <ol>
+    <li><span>Tekan <strong>Buka di Nusuk</strong>, atau salin key lalu tempel di aplikasi.</span></li>
+    <li><span>Kalau tidak diterima, kembali ke sini dan coba key lain.</span></li>
+    <li><span>Bagikan key milikmu supaya peserta lain terbantu.</span></li>
+   </ol>
+  </section>
+  <section class="box" id="bagikan">
+   <h2>Bagikan key kamu</h2>
+   <form id="f">
+    <label for="k">Key Nusuk</label>
+    <input id="k" placeholder="Tempel key atau link dari Nusuk" autocomplete="off">
+    <label for="n">Nama (boleh dikosongkan)</label>
+    <input id="n" maxlength="30">
+    <div style="margin-top:16px"><button type="submit">Kirim key</button></div>
+   </form>
+   <p class="note">Situs komunitas ini tidak berafiliasi dengan Nusuk. Validasi key dilakukan oleh aplikasi Nusuk. Jangan pernah mengirim kata sandi atau kode OTP.</p>
+  </section>
+ </div>
+</main>
+
+<div class="dock"><button onclick="document.getElementById('bagikan').scrollIntoView()">Bagikan key kamu</button></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="phone"><h2>Tampilan di ponsel</h2><iframe id="ph" title="Pratinjau ponsel"></iframe></div>
+
+<script>
+const framed = window !== parent;
+const ph = document.getElementById('ph');
+if (framed) document.body.classList.add('framed'); else ph.srcdoc = '<!DOCTYPE html>' + document.documentElement.outerHTML;
+let timer;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('on'),2200)}
+const codes=['NG-a7Xk2PqM','NG-Zq81LmTe','NG-n5VbR2wK'];let i=0;
+document.getElementById('next').onclick=()=>{i=(i+1)%codes.length;document.getElementById('code').textContent=codes[i];toast('Key diganti')};
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>toast('Key tersalin (contoh)'));
+document.querySelector('[data-open]').onclick=()=>toast('Di situs asli, ini membuka aplikasi Nusuk');
+document.querySelector('[data-report]').onclick=()=>toast('Terima kasih, laporan dicatat (contoh)');
+document.getElementById('f').onsubmit=e=>{e.preventDefault();toast('Mockup: tidak ada data yang dikirim')};
+document.querySelectorAll('.picker button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.picker button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const t=b.dataset.t;document.body.className=t;
+ try{ph.contentDocument.body.className='framed '+t}catch(e){}
+});
+</script>
+</body>
+</html>
