@@ -1,0 +1,9 @@
+.env
+data
+dist
+.git
+.superpowers
+node_modules
+docs
+tests
+.DS_Store
