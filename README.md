@@ -22,16 +22,38 @@ bun test
 | `NUSUK_OPEN_ENABLED` | `false` untuk menyembunyikan tombol "Buka di Nusuk" |
 | `DATABASE_PATH`, `PORT` | sudah diatur oleh `compose.yaml` di server |
 
-## Deploy ke VPS
+## Deploy ke VPS dengan Docker
 
-1. Salin proyek ke VPS, buat `.env` (`chmod 600 .env`).
-2. `docker compose up -d --build`
-3. Cek: `docker compose ps` harus `healthy`.
-4. Di Cloudflare Tunnel, tambahkan public hostname:
-   - cloudflared di host: service `http://localhost:3000`
-   - cloudflared container: service `http://app:3000` (lihat komentar di `compose.yaml`)
-5. Jangan buka port 3000 ke internet. IP pengunjung dibaca dari header `CF-Connecting-IP`,
-   yang hanya bisa dipercaya bila satu-satunya jalan masuk adalah tunnel.
+```bash
+git clone https://github.com/anasubaid19/nusuk-key.git
+cd nusuk-key
+cp .env.example .env && chmod 600 .env
+openssl rand -hex 32   # untuk HMAC_SECRET
+openssl rand -hex 16   # untuk ADMIN_PASSWORD
+nano .env              # isi keduanya, dan SITE_ORIGIN=https://domainmu
+docker compose up -d --build
+docker compose ps      # tunggu sampai "healthy"
+```
+
+Port di server hanya dibuka ke `127.0.0.1:3000`. Bila port 3000 sudah dipakai, tambahkan
+`APP_PORT=3200` di `.env`.
+
+Di Cloudflare Tunnel, tambahkan public hostname:
+
+- cloudflared di host: service `http://localhost:3000` (atau nilai `APP_PORT`)
+- cloudflared container: service `http://app:3000` (lihat komentar di `compose.yaml`)
+
+Jangan buka port aplikasi ke internet. IP pengunjung dibaca dari header `CF-Connecting-IP`,
+yang hanya bisa dipercaya bila satu-satunya jalan masuk adalah tunnel.
+
+Perbarui ke versi terbaru:
+
+```bash
+git pull && docker compose up -d --build
+```
+
+Data tersimpan di volume `nk-data`. `docker compose down` aman, tetapi `docker compose down -v`
+**menghapus semua data**.
 
 Admin: `https://alamatmu/admin`.
 
