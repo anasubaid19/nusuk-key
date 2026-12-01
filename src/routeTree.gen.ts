@@ -10,15 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiKeysRouteImport } from './routes/api/keys'
+import { Route as ApiAdminKeysRouteImport } from './routes/api/admin/keys'
+import { Route as ApiAdminLoginRouteImport } from './routes/api/admin/login'
+import { Route as ApiAdminLogoutRouteImport } from './routes/api/admin/logout'
 import { Route as ApiKeysNextRouteImport } from './routes/api/keys.next'
+import { Route as ApiAdminKeysIdRouteImport } from './routes/api/admin/keys.$id'
 import { Route as ApiKeysIdReportRouteImport } from './routes/api/keys.$id.report'
 import { Route as ApiKeysIdUseRouteImport } from './routes/api/keys.$id.use'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -31,10 +41,30 @@ const ApiKeysRoute = ApiKeysRouteImport.update({
   path: '/api/keys',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminKeysRoute = ApiAdminKeysRouteImport.update({
+  id: '/api/admin/keys',
+  path: '/api/admin/keys',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminLoginRoute = ApiAdminLoginRouteImport.update({
+  id: '/api/admin/login',
+  path: '/api/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminLogoutRoute = ApiAdminLogoutRouteImport.update({
+  id: '/api/admin/logout',
+  path: '/api/admin/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiKeysNextRoute = ApiKeysNextRouteImport.update({
   id: '/next',
   path: '/next',
   getParentRoute: () => ApiKeysRoute,
+} as any)
+const ApiAdminKeysIdRoute = ApiAdminKeysIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiAdminKeysRoute,
 } as any)
 const ApiKeysIdReportRoute = ApiKeysIdReportRouteImport.update({
   id: '/$id/report',
@@ -49,26 +79,41 @@ const ApiKeysIdUseRoute = ApiKeysIdUseRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/api/health': typeof ApiHealthRoute
   '/api/keys': typeof ApiKeysRouteWithChildren
+  '/api/admin/keys': typeof ApiAdminKeysRouteWithChildren
+  '/api/admin/login': typeof ApiAdminLoginRoute
+  '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/keys/next': typeof ApiKeysNextRoute
+  '/api/admin/keys/$id': typeof ApiAdminKeysIdRoute
   '/api/keys/$id/report': typeof ApiKeysIdReportRoute
   '/api/keys/$id/use': typeof ApiKeysIdUseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/api/health': typeof ApiHealthRoute
   '/api/keys': typeof ApiKeysRouteWithChildren
+  '/api/admin/keys': typeof ApiAdminKeysRouteWithChildren
+  '/api/admin/login': typeof ApiAdminLoginRoute
+  '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/keys/next': typeof ApiKeysNextRoute
+  '/api/admin/keys/$id': typeof ApiAdminKeysIdRoute
   '/api/keys/$id/report': typeof ApiKeysIdReportRoute
   '/api/keys/$id/use': typeof ApiKeysIdUseRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/api/health': typeof ApiHealthRoute
   '/api/keys': typeof ApiKeysRouteWithChildren
+  '/api/admin/keys': typeof ApiAdminKeysRouteWithChildren
+  '/api/admin/login': typeof ApiAdminLoginRoute
+  '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/keys/next': typeof ApiKeysNextRoute
+  '/api/admin/keys/$id': typeof ApiAdminKeysIdRoute
   '/api/keys/$id/report': typeof ApiKeysIdReportRoute
   '/api/keys/$id/use': typeof ApiKeysIdUseRoute
 }
@@ -76,33 +121,52 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/api/health'
     | '/api/keys'
+    | '/api/admin/keys'
+    | '/api/admin/login'
+    | '/api/admin/logout'
     | '/api/keys/next'
+    | '/api/admin/keys/$id'
     | '/api/keys/$id/report'
     | '/api/keys/$id/use'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/api/health'
     | '/api/keys'
+    | '/api/admin/keys'
+    | '/api/admin/login'
+    | '/api/admin/logout'
     | '/api/keys/next'
+    | '/api/admin/keys/$id'
     | '/api/keys/$id/report'
     | '/api/keys/$id/use'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/api/health'
     | '/api/keys'
+    | '/api/admin/keys'
+    | '/api/admin/login'
+    | '/api/admin/logout'
     | '/api/keys/next'
+    | '/api/admin/keys/$id'
     | '/api/keys/$id/report'
     | '/api/keys/$id/use'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiKeysRoute: typeof ApiKeysRouteWithChildren
+  ApiAdminKeysRoute: typeof ApiAdminKeysRouteWithChildren
+  ApiAdminLoginRoute: typeof ApiAdminLoginRoute
+  ApiAdminLogoutRoute: typeof ApiAdminLogoutRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -112,6 +176,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/health': {
@@ -128,12 +199,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiKeysRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/keys': {
+      id: '/api/admin/keys'
+      path: '/api/admin/keys'
+      fullPath: '/api/admin/keys'
+      preLoaderRoute: typeof ApiAdminKeysRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/login': {
+      id: '/api/admin/login'
+      path: '/api/admin/login'
+      fullPath: '/api/admin/login'
+      preLoaderRoute: typeof ApiAdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/logout': {
+      id: '/api/admin/logout'
+      path: '/api/admin/logout'
+      fullPath: '/api/admin/logout'
+      preLoaderRoute: typeof ApiAdminLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/keys/next': {
       id: '/api/keys/next'
       path: '/next'
       fullPath: '/api/keys/next'
       preLoaderRoute: typeof ApiKeysNextRouteImport
       parentRoute: typeof ApiKeysRoute
+    }
+    '/api/admin/keys/$id': {
+      id: '/api/admin/keys/$id'
+      path: '/$id'
+      fullPath: '/api/admin/keys/$id'
+      preLoaderRoute: typeof ApiAdminKeysIdRouteImport
+      parentRoute: typeof ApiAdminKeysRoute
     }
     '/api/keys/$id/report': {
       id: '/api/keys/$id/report'
@@ -167,10 +266,26 @@ const ApiKeysRouteChildren: ApiKeysRouteChildren = {
 const ApiKeysRouteWithChildren =
   ApiKeysRoute._addFileChildren(ApiKeysRouteChildren)
 
+interface ApiAdminKeysRouteChildren {
+  ApiAdminKeysIdRoute: typeof ApiAdminKeysIdRoute
+}
+
+const ApiAdminKeysRouteChildren: ApiAdminKeysRouteChildren = {
+  ApiAdminKeysIdRoute: ApiAdminKeysIdRoute,
+}
+
+const ApiAdminKeysRouteWithChildren = ApiAdminKeysRoute._addFileChildren(
+  ApiAdminKeysRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiKeysRoute: ApiKeysRouteWithChildren,
+  ApiAdminKeysRoute: ApiAdminKeysRouteWithChildren,
+  ApiAdminLoginRoute: ApiAdminLoginRoute,
+  ApiAdminLogoutRoute: ApiAdminLogoutRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
